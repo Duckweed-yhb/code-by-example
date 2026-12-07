@@ -16,7 +16,7 @@
 | Go 100 天 | `go-100-days/` | 102 | 并发模型与工程化 |
 | MoonBit 100 天 | `moonbit-100-days/` | 14 | 100days 教程与 by-example 示例集 |
 
-`python-100-days/` 占 135 MB，主要是正文引用的图片资源（`res/` 目录），删了会断图。
+`python-100-days/` 的配图（`res/` 下 452 个文件，约 101 MB）已从仓库移除以控制体积，正文插图会显示成破图。需要完整图文版请到 [100-days-code](https://github.com/Duckweed-yhb/100-days-code) 仓库查看。
 
 ## 在线阅读
 
@@ -81,3 +81,4 @@ Get-ChildItem -Directory | Where-Object { Test-Path "$($_.FullName)/book.toml" }
 - 2026-12-07：压平 `rust-by-example-cn-master/rust-by-example-cn-master/` 双层嵌套；CI 迁到仓库根并改用 GitHub Pages 部署；删除已停服的 `.travis.yml` 和指向上游仓库 gh-pages 的 `deploy.sh`。
 - 2026-12-07：对照上游 master 逐文件校验，本地原有内容与上游完全一致，但 `src/` 缺 62 篇（只有 134 篇）。已按上游补齐至 195 篇。
 - 2026-12-07：收录八本 100 天教程，各自补 `book.toml` 与 `SUMMARY.md`，转为独立 mdBook 工程；新增首页 `index.html`，Pages 改为部署九本书。
+- 2026-12-07：移除 `python-100-days` 的 452 个配图（约 101 MB）控制体积，仓库从 138 MB 降到约 37 MB，正文插图断链。
