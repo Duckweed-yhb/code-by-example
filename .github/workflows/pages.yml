@@ -3,12 +3,7 @@ name: Build and Deploy to Pages
 on:
   push:
     branches: [main]
-    paths:
-      - "rust-by-example-cn/**"
-      - ".github/workflows/**"
   pull_request:
-    paths:
-      - "rust-by-example-cn/**"
   workflow_dispatch:
 
 permissions:
@@ -22,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build book
+    name: Build books
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -33,14 +28,22 @@ jobs:
         with:
           mdbook-version: "0.4.40"
 
-      - name: Build
-        working-directory: rust-by-example-cn
-        run: mdbook build
+      - name: Build all books
+        run: |
+          set -e
+          mkdir -p _site
+          books="rust-by-example-cn rust-100-days python-100-days java-100-days c-100-days cpp-100-days csharp-100-days go-100-days moonbit-100-days"
+          for b in $books; do
+            echo "::group::Building $b"
+            mdbook build "$b" -d "_site/$b"
+            echo "::endgroup::"
+          done
+          cp index.html _site/index.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: rust-by-example-cn/book
+          path: _site
 
   deploy:
     name: Deploy to GitHub Pages

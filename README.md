@@ -1,67 +1,83 @@
 # Code by Example
 
-《通过例子学 Rust》（Rust By Example 中文版）的完整 mdBook 源码，中英双语收录。可以用来本地构建、离线阅读，也可以作为 Rust 语法点的速查手册。
+九本编程教程的 mdBook 源码集合。每一本都能独立构建、离线阅读，push 后自动发布到 GitHub Pages。
 
-## 内容概况
+## 收录内容
 
-上游项目 [rust-lang-cn/rust-by-example-cn](https://github.com/rust-lang-cn/rust-by-example-cn) 的源码快照，按 mdBook 工程整理：中文正文 195 篇，英文原文 193 篇，书内示例可直接在浏览器里编辑运行。
+| 书 | 目录 | md 文件 | 说明 |
+|---|---|---:|---|
+| 通过例子学 Rust | `rust-by-example-cn/` | 195 + 193 | Rust By Example 中文版，含英文原文 |
+| Rust 100 天 | `rust-100-days/` | 104 | 六阶段，语法到系统编程 |
+| Python 100 天 | `python-100-days/` | 122 | 含爬虫、数据分析、机器学习与项目实战 |
+| Java 100 天 | `java-100-days/` | 102 | 八阶段，SE 基础到分布式与高并发 |
+| C 语言 100 天 | `c-100-days/` | 102 | 指针、内存与工程实践 |
+| C++ 100 天 | `cpp-100-days/` | 102 | 基础语法到现代 C++ |
+| C# 100 天 | `csharp-100-days/` | 102 | 语言基础到 .NET 应用 |
+| Go 100 天 | `go-100-days/` | 102 | 并发模型与工程化 |
+| MoonBit 100 天 | `moonbit-100-days/` | 14 | 100days 教程与 by-example 示例集 |
+
+`python-100-days/` 占 135 MB，主要是正文引用的图片资源（`res/` 目录），删了会断图。
 
 ## 在线阅读
 
-| 版本 | 地址 |
-| --- | --- |
-| 本仓库部署版（中文） | https://duckweed-yhb.github.io/code-by-example/ |
-| 上游官方站（中英可切换） | https://rustwiki.org/zh-CN/rust-by-example/ |
-| 英文原书 | https://doc.rust-lang.org/rust-by-example/ |
+https://duckweed-yhb.github.io/code-by-example/
 
-英文源码在 `rust-by-example-cn/english/` 下，是独立的一本 mdBook，需要本地构建查看。
+首页是九本书的索引，每本部署在各自的子路径下。
 
 ## 目录结构
 
 ```
 code-by-example/
-├── .github/workflows/pages.yml    # 构建并发布到 GitHub Pages
+├── .github/workflows/pages.yml    # 构建全部书籍并发布
 ├── .gitignore
+├── index.html                     # 站点首页
 ├── README.md
-└── rust-by-example-cn/
-    ├── book.toml                  # 中文版 mdBook 配置
-    ├── src/                       # 中文正文，195 篇
-    ├── english/                   # 英文原文，独立 mdBook 工程（193 篇）
-    ├── language.js                # 中英切换脚本
-    ├── README.md                  # 上游项目说明
-    ├── CONTRIBUTING.md
-    ├── CODE_OF_CONDUCT.md
-    ├── LICENSE-APACHE
-    └── LICENSE-MIT
+├── rust-by-example-cn/
+│   ├── book.toml
+│   ├── src/                       # 中文正文
+│   └── english/                   # 英文原文，独立 mdBook
+└── <lang>-100-days/
+    ├── book.toml
+    └── src/
+        ├── SUMMARY.md
+        └── ...                    # 原课程内容
 ```
+
+八本 100 天教程的 `book.toml` 与 `SUMMARY.md` 是后加的，正文内容保持原样；`SUMMARY.md` 由脚本按目录与文件名生成，`DayNN.` 前缀的数字顺序决定章节顺序。
 
 ## 本地构建
 
-需要 Rust 工具链，mdBook 用 0.4 系列（`book.toml` 中的 `author` 字段在 0.5 已改名，用 0.5 会解析失败）。
+需要 Rust 工具链。mdBook 用 0.4 系列（`book.toml` 中的 `author` 字段在 0.5 已改名，用 0.5 会解析失败）。
 
 ```bash
 cargo install mdbook --version 0.4.40 --locked
+```
 
-# 中文版
-cd rust-by-example-cn
-mdbook serve --open
+单本预览：
 
-# 英文版
-cd rust-by-example-cn/english
+```bash
+cd rust-100-days
 mdbook serve --open
 ```
 
-`mdbook build` 会生成静态站点到 `book/`，已被 `.gitignore` 排除。
+全部构建：
+
+```powershell
+Get-ChildItem -Directory | Where-Object { Test-Path "$($_.FullName)/book.toml" } |
+  ForEach-Object { Push-Location $_.FullName; mdbook build; Pop-Location }
+```
+
+产物在各目录的 `book/` 下，已被 `.gitignore` 排除。
 
 注意：`mdbook build` 默认会给 SUMMARY.md 里列出但实际缺失的章节自动创建占位文件，排查缺章时留意 `src/` 下是否突然多出只有一行标题的 md。
 
 ## 来源与许可
 
-正文与配置来自上游 [rust-lang-cn/rust-by-example-cn](https://github.com/rust-lang-cn/rust-by-example-cn)，译者 Aaran Xu，原作者 Steve Klabnik 与 Carol Nichols。按 MIT 或 Apache-2.0 双协议授权，可任选其一，详见 `LICENSE-MIT` 与 `LICENSE-APACHE`。
-
-本仓库只做结构整理与在线阅读部署，不修改书籍正文。
+- `rust-by-example-cn/`：来自 [rust-lang-cn/rust-by-example-cn](https://github.com/rust-lang-cn/rust-by-example-cn)，译者 Aaran Xu，原作者 Steve Klabnik 与 Carol Nichols，MIT 或 Apache-2.0 双授权。
+- 八本 `100-days` 教程：作者本人的学习整理，其中 Python 100 天部分内容改编自骆昊（jackfrued）的公开课程。
 
 ## 维护记录
 
-- 2026-12-07：压平 `rust-by-example-cn-master/rust-by-example-cn-master/` 双层嵌套；CI 从子目录迁到仓库根并改为 GitHub Pages 部署；删除已停服的 `.travis.yml` 和指向上游仓库 gh-pages 的 `deploy.sh`。
-- 2026-12-07：对照上游 master 逐文件校验，本地原有内容与上游完全一致，但 `src/` 缺 62 篇（只有 134 篇）。已按上游补齐至 195 篇，`mdbook build` 不再产生空占位章节。
+- 2026-12-07：压平 `rust-by-example-cn-master/rust-by-example-cn-master/` 双层嵌套；CI 迁到仓库根并改用 GitHub Pages 部署；删除已停服的 `.travis.yml` 和指向上游仓库 gh-pages 的 `deploy.sh`。
+- 2026-12-07：对照上游 master 逐文件校验，本地原有内容与上游完全一致，但 `src/` 缺 62 篇（只有 134 篇）。已按上游补齐至 195 篇。
+- 2026-12-07：收录八本 100 天教程，各自补 `book.toml` 与 `SUMMARY.md`，转为独立 mdBook 工程；新增首页 `index.html`，Pages 改为部署九本书。

@@ -1,0 +1,7 @@
+[book]
+title = "Python 100 天"
+author = "Duckweed-yhb"
+language = "zh-CN"
+
+[output.html]
+default-theme = "light"
