@@ -32,10 +32,12 @@ jobs:
         run: |
           set -e
           mkdir -p _site
+          # mdbook 的 --dest-dir 相对“书根目录”解析，必须传绝对路径
+          root="$PWD"
           books="rust-by-example-cn rust-100-days python-100-days java-100-days c-100-days cpp-100-days csharp-100-days go-100-days moonbit-100-days"
           for b in $books; do
             echo "::group::Building $b"
-            mdbook build "$b" -d "_site/$b"
+            mdbook build "$b" -d "$root/_site/$b"
             echo "::endgroup::"
           done
           cp index.html _site/index.html

@@ -1,0 +1,321 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day35.RefCell与内部可变性 - Rust 100 天</title>
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="../highlight.css">
+        <link rel="stylesheet" href="../tomorrow-night.css">
+        <link rel="stylesheet" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+    </head>
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "../";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('light')
+            html.classList.add(theme);
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded "><a href="../index.html"><strong aria-hidden="true">1.</strong> README</a></li><li class="chapter-item expanded "><a href="../更新日志.html"><strong aria-hidden="true">2.</strong> 更新日志</a></li><li class="chapter-item expanded "><a href="../训练营对齐学习计划.html"><strong aria-hidden="true">3.</strong> 训练营对齐学习计划</a></li><li class="chapter-item expanded affix "><li class="part-title">01-Rust语言基础</li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day01.认识Rust与环境安装.html"><strong aria-hidden="true">4.</strong> Day01.认识Rust与环境安装</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day02.第一个Rust程序与Cargo.html"><strong aria-hidden="true">5.</strong> Day02.第一个Rust程序与Cargo</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day03.变量与可变性.html"><strong aria-hidden="true">6.</strong> Day03.变量与可变性</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day04.基本数据类型.html"><strong aria-hidden="true">7.</strong> Day04.基本数据类型</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day05.运算符.html"><strong aria-hidden="true">8.</strong> Day05.运算符</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day06.函数.html"><strong aria-hidden="true">9.</strong> Day06.函数</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day07.注释与文档.html"><strong aria-hidden="true">10.</strong> Day07.注释与文档</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day08.控制流if.html"><strong aria-hidden="true">11.</strong> Day08.控制流if</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day09.循环.html"><strong aria-hidden="true">12.</strong> Day09.循环</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day10.所有权入门.html"><strong aria-hidden="true">13.</strong> Day10.所有权入门</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day11.引用与借用.html"><strong aria-hidden="true">14.</strong> Day11.引用与借用</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day12.切片.html"><strong aria-hidden="true">15.</strong> Day12.切片</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day13.字符串初探.html"><strong aria-hidden="true">16.</strong> Day13.字符串初探</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day14.基础语法综合练习.html"><strong aria-hidden="true">17.</strong> Day14.基础语法综合练习</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day15.阶段小项目.html"><strong aria-hidden="true">18.</strong> Day15.阶段小项目</a></li><li class="chapter-item expanded affix "><li class="part-title">02-Rust核心机制</li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day16.结构体.html"><strong aria-hidden="true">19.</strong> Day16.结构体</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day17.枚举.html"><strong aria-hidden="true">20.</strong> Day17.枚举</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day18.Option与空值.html"><strong aria-hidden="true">21.</strong> Day18.Option与空值</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day19.match模式匹配.html"><strong aria-hidden="true">22.</strong> Day19.match模式匹配</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day20.if-let与while-let.html"><strong aria-hidden="true">23.</strong> Day20.if-let与while-let</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day21.包Crate与模块系统.html"><strong aria-hidden="true">24.</strong> Day21.包Crate与模块系统</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day22.向量Vec.html"><strong aria-hidden="true">25.</strong> Day22.向量Vec</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day23.字符串String深入.html"><strong aria-hidden="true">26.</strong> Day23.字符串String深入</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day24.哈希映射HashMap.html"><strong aria-hidden="true">27.</strong> Day24.哈希映射HashMap</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day25.错误处理.html"><strong aria-hidden="true">28.</strong> Day25.错误处理</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day26.泛型.html"><strong aria-hidden="true">29.</strong> Day26.泛型</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day27.Trait.html"><strong aria-hidden="true">30.</strong> Day27.Trait</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day28.生命周期.html"><strong aria-hidden="true">31.</strong> Day28.生命周期</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day29.自动化测试.html"><strong aria-hidden="true">32.</strong> Day29.自动化测试</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day30.阶段项目猜数字游戏.html"><strong aria-hidden="true">33.</strong> Day30.阶段项目猜数字游戏</a></li><li class="chapter-item expanded affix "><li class="part-title">03-Rust进阶特性</li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day31.闭包.html"><strong aria-hidden="true">34.</strong> Day31.闭包</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day32.迭代器.html"><strong aria-hidden="true">35.</strong> Day32.迭代器</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day33.智能指针Box.html"><strong aria-hidden="true">36.</strong> Day33.智能指针Box</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day34.Rc与Arc.html"><strong aria-hidden="true">37.</strong> Day34.Rc与Arc</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day35.RefCell与内部可变性.html" class="active"><strong aria-hidden="true">38.</strong> Day35.RefCell与内部可变性</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day36.指针综合与循环引用.html"><strong aria-hidden="true">39.</strong> Day36.指针综合与循环引用</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day37.多线程.html"><strong aria-hidden="true">40.</strong> Day37.多线程</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day38.消息传递.html"><strong aria-hidden="true">41.</strong> Day38.消息传递</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day39.共享状态与Mutex.html"><strong aria-hidden="true">42.</strong> Day39.共享状态与Mutex</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day40.异步编程.html"><strong aria-hidden="true">43.</strong> Day40.异步编程</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day41.面向对象特性.html"><strong aria-hidden="true">44.</strong> Day41.面向对象特性</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day42.高级类型与模式.html"><strong aria-hidden="true">45.</strong> Day42.高级类型与模式</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day43.unsafe-Rust.html"><strong aria-hidden="true">46.</strong> Day43.unsafe-Rust</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day44.宏.html"><strong aria-hidden="true">47.</strong> Day44.宏</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day45.阶段项目.html"><strong aria-hidden="true">48.</strong> Day45.阶段项目</a></li><li class="chapter-item expanded affix "><li class="part-title">04-工程化与网络项目</li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day46.Cargo进阶与工作空间.html"><strong aria-hidden="true">49.</strong> Day46.Cargo进阶与工作空间</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day47.文档与发布.html"><strong aria-hidden="true">50.</strong> Day47.文档与发布</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day48.文件与IO.html"><strong aria-hidden="true">51.</strong> Day48.文件与IO</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day49.集合与数据处理.html"><strong aria-hidden="true">52.</strong> Day49.集合与数据处理</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day50.序列化serde.html"><strong aria-hidden="true">53.</strong> Day50.序列化serde</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day51.网络编程基础.html"><strong aria-hidden="true">54.</strong> Day51.网络编程基础</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day52.HTTP与Web入门.html"><strong aria-hidden="true">55.</strong> Day52.HTTP与Web入门</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day53.命令行项目grep.html"><strong aria-hidden="true">56.</strong> Day53.命令行项目grep</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day54.多线程Web服务器1.html"><strong aria-hidden="true">57.</strong> Day54.多线程Web服务器1</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day55.多线程Web服务器2.html"><strong aria-hidden="true">58.</strong> Day55.多线程Web服务器2</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day56.日志与错误处理.html"><strong aria-hidden="true">59.</strong> Day56.日志与错误处理</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day57.测试进阶.html"><strong aria-hidden="true">60.</strong> Day57.测试进阶</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day58.性能与调优.html"><strong aria-hidden="true">61.</strong> Day58.性能与调优</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day59.项目实战.html"><strong aria-hidden="true">62.</strong> Day59.项目实战</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day60.项目收尾.html"><strong aria-hidden="true">63.</strong> Day60.项目收尾</a></li><li class="chapter-item expanded affix "><li class="part-title">05-系统编程与操作系统</li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day61.计算机体系结构回顾.html"><strong aria-hidden="true">64.</strong> Day61.计算机体系结构回顾</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day62.汇编基础.html"><strong aria-hidden="true">65.</strong> Day62.汇编基础</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day63.no_std开发.html"><strong aria-hidden="true">66.</strong> Day63.no_std开发</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day64.裸机程序.html"><strong aria-hidden="true">67.</strong> Day64.裸机程序</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day65.内嵌汇编.html"><strong aria-hidden="true">68.</strong> Day65.内嵌汇编</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day66.内存布局与链接.html"><strong aria-hidden="true">69.</strong> Day66.内存布局与链接</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day67.启动流程.html"><strong aria-hidden="true">70.</strong> Day67.启动流程</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day68.上下文切换.html"><strong aria-hidden="true">71.</strong> Day68.上下文切换</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day69.中断与异常.html"><strong aria-hidden="true">72.</strong> Day69.中断与异常</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day70.页表与虚拟内存.html"><strong aria-hidden="true">73.</strong> Day70.页表与虚拟内存</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day71.rCore架构导读.html"><strong aria-hidden="true">74.</strong> Day71.rCore架构导读</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day72.内核内存管理.html"><strong aria-hidden="true">75.</strong> Day72.内核内存管理</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day73.进程与任务.html"><strong aria-hidden="true">76.</strong> Day73.进程与任务</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day74.系统调用.html"><strong aria-hidden="true">77.</strong> Day74.系统调用</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day75.文件系统easy-fs.html"><strong aria-hidden="true">78.</strong> Day75.文件系统easy-fs</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day76.进程间通信.html"><strong aria-hidden="true">79.</strong> Day76.进程间通信</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day77.线程.html"><strong aria-hidden="true">80.</strong> Day77.线程</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day78.同步互斥.html"><strong aria-hidden="true">81.</strong> Day78.同步互斥</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day79.unikernel.html"><strong aria-hidden="true">82.</strong> Day79.unikernel</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day80.Hypervisor入门.html"><strong aria-hidden="true">83.</strong> Day80.Hypervisor入门</a></li><li class="chapter-item expanded affix "><li class="part-title">06-生态方向与综合</li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day100.总结与后续.html"><strong aria-hidden="true">84.</strong> Day100.总结与后续</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day81.Web后端.html"><strong aria-hidden="true">85.</strong> Day81.Web后端</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day82.数据库.html"><strong aria-hidden="true">86.</strong> Day82.数据库</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day83.WebAssembly.html"><strong aria-hidden="true">87.</strong> Day83.WebAssembly</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day84.嵌入式.html"><strong aria-hidden="true">88.</strong> Day84.嵌入式</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day85.命令行工具生态.html"><strong aria-hidden="true">89.</strong> Day85.命令行工具生态</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day86.数据处理.html"><strong aria-hidden="true">90.</strong> Day86.数据处理</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day87.游戏与图形.html"><strong aria-hidden="true">91.</strong> Day87.游戏与图形</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day88.Tauri桌面应用.html"><strong aria-hidden="true">92.</strong> Day88.Tauri桌面应用</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day89.AI与机器学习.html"><strong aria-hidden="true">93.</strong> Day89.AI与机器学习</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day90.分布式基础.html"><strong aria-hidden="true">94.</strong> Day90.分布式基础</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day91.开源贡献.html"><strong aria-hidden="true">95.</strong> Day91.开源贡献</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day92.Git与协作.html"><strong aria-hidden="true">96.</strong> Day92.Git与协作</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day93.设计模式.html"><strong aria-hidden="true">97.</strong> Day93.设计模式</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day94.重构.html"><strong aria-hidden="true">98.</strong> Day94.重构</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day95.面试基础.html"><strong aria-hidden="true">99.</strong> Day95.面试基础</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day96.Rust面试题.html"><strong aria-hidden="true">100.</strong> Day96.Rust面试题</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day97.综合大项目1.html"><strong aria-hidden="true">101.</strong> Day97.综合大项目1</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day98.综合大项目2.html"><strong aria-hidden="true">102.</strong> Day98.综合大项目2</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day99.综合大项目3.html"><strong aria-hidden="true">103.</strong> Day99.综合大项目3</a></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rust 100 天</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day35-refcell-与内部可变性"><a class="header" href="#day35-refcell-与内部可变性">Day35 RefCell 与内部可变性</a></h1>
+<blockquote>
+<p>目标：理解「外部看着不可变，内部却能改」这种内部可变性模式，学会用 <code>RefCell&lt;T&gt;</code> 把借用检查从编译期推迟到运行时。</p>
+</blockquote>
+<h2 id="编译期借用检查-vs-运行期借用检查"><a class="header" href="#编译期借用检查-vs-运行期借用检查">编译期借用检查 vs 运行期借用检查</a></h2>
+<p>我们早就学过借用规则：同一时刻，要么多个不可变借用，要么一个可变借用，不能兼得。这套规则是<strong>编译期</strong>由借用检查器强制的。</p>
+<p>但有些场景，编译期实在判断不出来，我们自己却能保证不违规。比如：「外部拿到的是一个不可变引用，但我想在某个方法里偷偷改一下内部缓存」。这时候就需要 <code>RefCell&lt;T&gt;</code>。</p>
+<p><code>RefCell&lt;T&gt;</code> 的规则：它同样强制「同一时刻要么多个不可变借用、要么一个可变借用」，<strong>只是把检查时机从编译期挪到了运行期</strong>。如果你违反了，不会编译报错，而是运行时 <code>panic!</code> 崩给你看。</p>
+<p>打个比方：编译期借用检查像机场登机口扫码，你还没进门就被拦下；<code>RefCell</code> 像上了飞机才有人查票——规则没变，但查晚了。所以它适合「我逻辑上确定不会冲突，但编译器看不出来」的场景。</p>
+<div class="table-wrapper"><table><thead><tr><th>类型</th><th>所有权</th><th>借用检查时机</th></tr></thead><tbody>
+<tr><td><code>Box&lt;T&gt;</code></td><td>单一</td><td>编译期</td></tr>
+<tr><td><code>Rc&lt;T&gt;</code></td><td>多重</td><td>编译期（只允许不可变）</td></tr>
+<tr><td><code>RefCell&lt;T&gt;</code></td><td>单一</td><td><strong>运行时</strong>（可变不可变都行）</td></tr>
+</tbody></table>
+</div>
+<blockquote>
+<p><code>RefCell&lt;T&gt;</code> 也只能在<strong>单线程</strong>用，多线程版是 <code>Mutex&lt;T&gt;</code>（Day39）。</p>
+</blockquote>
+<h2 id="怎么用-refcell"><a class="header" href="#怎么用-refcell">怎么用 RefCell</a></h2>
+<p>两个关键方法：</p>
+<ul>
+<li><code>borrow()</code>：返回一个 <code>Ref&lt;T&gt;</code> 智能指针，代表不可变借用，可同时存在多个</li>
+<li><code>borrow_mut()</code>：返回一个 <code>RefMut&lt;T&gt;</code>，代表可变借用，同一时刻只能有一个</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust">use std::cell::RefCell;
+
+fn main() {
+    let cell = RefCell::new(vec![1, 2, 3]);
+
+    // 注意：cell 本身是不可变绑定 let，照样能改内部！
+    cell.borrow_mut().push(4); // 可变借用，往里塞一个 4
+    println!("{:?}", cell.borrow()); // 不可变借用，读出来看看
+}</code></pre></pre>
+<p>运行上面命令看看输出：<code>[1, 2, 3, 4]</code>。重点体会——<code>cell</code> 前面是 <code>let</code>（不可变），我们却改了它内部，这就是<strong>内部可变性（interior mutability）</strong>。</p>
+<h2 id="违反规则会运行时崩溃"><a class="header" href="#违反规则会运行时崩溃">违反规则会运行时崩溃</a></h2>
+<p>借用规则一条都没少，只是延后了。如果你在同一时刻借出两个可变借用，运行时会 panic：</p>
+<pre><pre class="playground"><code class="language-rust">use std::cell::RefCell;
+
+fn main() {
+    let cell = RefCell::new(String::from("hello"));
+    let r1 = cell.borrow_mut(); // 第一个可变借用
+    // let r2 = cell.borrow_mut(); // ❌ 运行时 panic: BorrowMutError
+    println!("{}", r1);
+}</code></pre></pre>
+<p>同理，不可变借用还活着时就去拿可变借用也会 panic。所以用 <code>RefCell</code> 要自己保证逻辑正确，把它当成「我确定不会冲突，编译器帮我在运行时兜底查一下」。</p>
+<h2 id="黄金组合rcrefcell"><a class="header" href="#黄金组合rcrefcell">黄金组合：Rc&lt;RefCell<T>&gt;</a></h2>
+<p><code>Rc</code> 能多所有者共享，但只读；<code>RefCell</code> 能内部可变，但单一所有者。把两者套起来，就得到了「<strong>多个所有者，还能修改同一份数据</strong>」：</p>
+<pre><pre class="playground"><code class="language-rust">use std::rc::Rc;
+use std::cell::RefCell;
+
+fn main() {
+    // 一份数据，包在 RefCell 里，再被 Rc 共享
+    let value = Rc::new(RefCell::new(5));
+
+    let a = Rc::new(Rc::clone(&amp;value)); // a 共享 value
+    let _b = Rc::clone(&amp;a);             // _b 也共享同一份
+
+    // 透过 Rc 拿到 RefCell，再 borrow_mut 改内部
+    *value.borrow_mut() += 10;
+
+    println!("value = {}", value.borrow()); // 15
+    println!("a 里看到的也是 {}", a.borrow()); // 15，同一份数据
+}</code></pre></pre>
+<p>记忆配对（后面学多线程会再见到一次）：</p>
+<ul>
+<li>单线程、多所有者、可修改 → <code>Rc&lt;RefCell&lt;T&gt;&gt;</code></li>
+<li>多线程、多所有者、可修改 → <code>Arc&lt;Mutex&lt;T&gt;&gt;</code>（Day39）</li>
+</ul>
+<h2 id="什么时候该用什么时候别用"><a class="header" href="#什么时候该用什么时候别用">什么时候该用，什么时候别用</a></h2>
+<p>适合用：</p>
+<ul>
+<li>内部缓存、计数器，外部接口却是不可变引用</li>
+<li>图/树结构里多个节点互相共享且需要改</li>
+<li>你确定运行时不会同时拿到冲突借用</li>
+</ul>
+<p>别滥用：它把编译期的安全保证推迟成运行时 panic，能在编译期查出问题就别用它。</p>
+<h2 id="今日小结"><a class="header" href="#今日小结">今日小结</a></h2>
+<ul>
+<li><code>RefCell&lt;T&gt;</code> 把借用检查从编译期推迟到运行期，违反规则会 panic 而不是编译报错</li>
+<li>它实现<strong>内部可变性</strong>：外部 <code>let</code> 不可变，内部照样能改</li>
+<li>两个方法：<code>borrow()</code>（不可变，可多个）、<code>borrow_mut()</code>（可变，只能一个）</li>
+<li>黄金组合 <code>Rc&lt;RefCell&lt;T&gt;&gt;</code> = 多所有者 + 可修改（单线程）</li>
+<li>多线程对应物是 <code>Arc&lt;Mutex&lt;T&gt;&gt;</code>；RefCell 不能跨线程</li>
+</ul>
+<h2 id="动手任务"><a class="header" href="#动手任务">动手任务</a></h2>
+<ol>
+<li>用 <code>RefCell&lt;Vec&lt;i32&gt;&gt;</code>，在一个不可变绑定上调用 <code>borrow_mut().push(99)</code>，再 <code>borrow()</code> 读出来。</li>
+<li>故意写一段同时 <code>borrow_mut()</code> 两次的代码，运行观察 <code>BorrowMutError</code> panic 信息。</li>
+<li>用 <code>Rc&lt;RefCell&lt;i32&gt;&gt;</code> 创建两个共享同一计数的变量，通过其中一个 +1，确认另一个也看到变化。</li>
+</ol>
+<blockquote>
+<p>忘了 <code>use std::cell::RefCell;</code>？编译器会提示你加导入。</p>
+</blockquote>
+<p><strong>配合阅读</strong>：<a href="https://rustwiki.org/zh-CN/book/ch15-05-interior-mutability.html">官方书·第15章 RefCell&lt;T&gt; 与内部可变性</a></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../03-Rust进阶特性/Day34.Rc与Arc.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../03-Rust进阶特性/Day36.指针综合与循环引用.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../03-Rust进阶特性/Day34.Rc与Arc.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../03-Rust进阶特性/Day36.指针综合与循环引用.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+    </div>
+    </body>
+</html>

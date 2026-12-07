@@ -1,0 +1,435 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Day50.序列化serde - Rust 100 天</title>
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="../highlight.css">
+        <link rel="stylesheet" href="../tomorrow-night.css">
+        <link rel="stylesheet" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+    </head>
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "../";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('light')
+            html.classList.add(theme);
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded "><a href="../index.html"><strong aria-hidden="true">1.</strong> README</a></li><li class="chapter-item expanded "><a href="../更新日志.html"><strong aria-hidden="true">2.</strong> 更新日志</a></li><li class="chapter-item expanded "><a href="../训练营对齐学习计划.html"><strong aria-hidden="true">3.</strong> 训练营对齐学习计划</a></li><li class="chapter-item expanded affix "><li class="part-title">01-Rust语言基础</li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day01.认识Rust与环境安装.html"><strong aria-hidden="true">4.</strong> Day01.认识Rust与环境安装</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day02.第一个Rust程序与Cargo.html"><strong aria-hidden="true">5.</strong> Day02.第一个Rust程序与Cargo</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day03.变量与可变性.html"><strong aria-hidden="true">6.</strong> Day03.变量与可变性</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day04.基本数据类型.html"><strong aria-hidden="true">7.</strong> Day04.基本数据类型</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day05.运算符.html"><strong aria-hidden="true">8.</strong> Day05.运算符</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day06.函数.html"><strong aria-hidden="true">9.</strong> Day06.函数</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day07.注释与文档.html"><strong aria-hidden="true">10.</strong> Day07.注释与文档</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day08.控制流if.html"><strong aria-hidden="true">11.</strong> Day08.控制流if</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day09.循环.html"><strong aria-hidden="true">12.</strong> Day09.循环</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day10.所有权入门.html"><strong aria-hidden="true">13.</strong> Day10.所有权入门</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day11.引用与借用.html"><strong aria-hidden="true">14.</strong> Day11.引用与借用</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day12.切片.html"><strong aria-hidden="true">15.</strong> Day12.切片</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day13.字符串初探.html"><strong aria-hidden="true">16.</strong> Day13.字符串初探</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day14.基础语法综合练习.html"><strong aria-hidden="true">17.</strong> Day14.基础语法综合练习</a></li><li class="chapter-item expanded "><a href="../01-Rust语言基础/Day15.阶段小项目.html"><strong aria-hidden="true">18.</strong> Day15.阶段小项目</a></li><li class="chapter-item expanded affix "><li class="part-title">02-Rust核心机制</li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day16.结构体.html"><strong aria-hidden="true">19.</strong> Day16.结构体</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day17.枚举.html"><strong aria-hidden="true">20.</strong> Day17.枚举</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day18.Option与空值.html"><strong aria-hidden="true">21.</strong> Day18.Option与空值</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day19.match模式匹配.html"><strong aria-hidden="true">22.</strong> Day19.match模式匹配</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day20.if-let与while-let.html"><strong aria-hidden="true">23.</strong> Day20.if-let与while-let</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day21.包Crate与模块系统.html"><strong aria-hidden="true">24.</strong> Day21.包Crate与模块系统</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day22.向量Vec.html"><strong aria-hidden="true">25.</strong> Day22.向量Vec</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day23.字符串String深入.html"><strong aria-hidden="true">26.</strong> Day23.字符串String深入</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day24.哈希映射HashMap.html"><strong aria-hidden="true">27.</strong> Day24.哈希映射HashMap</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day25.错误处理.html"><strong aria-hidden="true">28.</strong> Day25.错误处理</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day26.泛型.html"><strong aria-hidden="true">29.</strong> Day26.泛型</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day27.Trait.html"><strong aria-hidden="true">30.</strong> Day27.Trait</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day28.生命周期.html"><strong aria-hidden="true">31.</strong> Day28.生命周期</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day29.自动化测试.html"><strong aria-hidden="true">32.</strong> Day29.自动化测试</a></li><li class="chapter-item expanded "><a href="../02-Rust核心机制/Day30.阶段项目猜数字游戏.html"><strong aria-hidden="true">33.</strong> Day30.阶段项目猜数字游戏</a></li><li class="chapter-item expanded affix "><li class="part-title">03-Rust进阶特性</li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day31.闭包.html"><strong aria-hidden="true">34.</strong> Day31.闭包</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day32.迭代器.html"><strong aria-hidden="true">35.</strong> Day32.迭代器</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day33.智能指针Box.html"><strong aria-hidden="true">36.</strong> Day33.智能指针Box</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day34.Rc与Arc.html"><strong aria-hidden="true">37.</strong> Day34.Rc与Arc</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day35.RefCell与内部可变性.html"><strong aria-hidden="true">38.</strong> Day35.RefCell与内部可变性</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day36.指针综合与循环引用.html"><strong aria-hidden="true">39.</strong> Day36.指针综合与循环引用</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day37.多线程.html"><strong aria-hidden="true">40.</strong> Day37.多线程</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day38.消息传递.html"><strong aria-hidden="true">41.</strong> Day38.消息传递</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day39.共享状态与Mutex.html"><strong aria-hidden="true">42.</strong> Day39.共享状态与Mutex</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day40.异步编程.html"><strong aria-hidden="true">43.</strong> Day40.异步编程</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day41.面向对象特性.html"><strong aria-hidden="true">44.</strong> Day41.面向对象特性</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day42.高级类型与模式.html"><strong aria-hidden="true">45.</strong> Day42.高级类型与模式</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day43.unsafe-Rust.html"><strong aria-hidden="true">46.</strong> Day43.unsafe-Rust</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day44.宏.html"><strong aria-hidden="true">47.</strong> Day44.宏</a></li><li class="chapter-item expanded "><a href="../03-Rust进阶特性/Day45.阶段项目.html"><strong aria-hidden="true">48.</strong> Day45.阶段项目</a></li><li class="chapter-item expanded affix "><li class="part-title">04-工程化与网络项目</li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day46.Cargo进阶与工作空间.html"><strong aria-hidden="true">49.</strong> Day46.Cargo进阶与工作空间</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day47.文档与发布.html"><strong aria-hidden="true">50.</strong> Day47.文档与发布</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day48.文件与IO.html"><strong aria-hidden="true">51.</strong> Day48.文件与IO</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day49.集合与数据处理.html"><strong aria-hidden="true">52.</strong> Day49.集合与数据处理</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day50.序列化serde.html" class="active"><strong aria-hidden="true">53.</strong> Day50.序列化serde</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day51.网络编程基础.html"><strong aria-hidden="true">54.</strong> Day51.网络编程基础</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day52.HTTP与Web入门.html"><strong aria-hidden="true">55.</strong> Day52.HTTP与Web入门</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day53.命令行项目grep.html"><strong aria-hidden="true">56.</strong> Day53.命令行项目grep</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day54.多线程Web服务器1.html"><strong aria-hidden="true">57.</strong> Day54.多线程Web服务器1</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day55.多线程Web服务器2.html"><strong aria-hidden="true">58.</strong> Day55.多线程Web服务器2</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day56.日志与错误处理.html"><strong aria-hidden="true">59.</strong> Day56.日志与错误处理</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day57.测试进阶.html"><strong aria-hidden="true">60.</strong> Day57.测试进阶</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day58.性能与调优.html"><strong aria-hidden="true">61.</strong> Day58.性能与调优</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day59.项目实战.html"><strong aria-hidden="true">62.</strong> Day59.项目实战</a></li><li class="chapter-item expanded "><a href="../04-工程化与网络项目/Day60.项目收尾.html"><strong aria-hidden="true">63.</strong> Day60.项目收尾</a></li><li class="chapter-item expanded affix "><li class="part-title">05-系统编程与操作系统</li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day61.计算机体系结构回顾.html"><strong aria-hidden="true">64.</strong> Day61.计算机体系结构回顾</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day62.汇编基础.html"><strong aria-hidden="true">65.</strong> Day62.汇编基础</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day63.no_std开发.html"><strong aria-hidden="true">66.</strong> Day63.no_std开发</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day64.裸机程序.html"><strong aria-hidden="true">67.</strong> Day64.裸机程序</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day65.内嵌汇编.html"><strong aria-hidden="true">68.</strong> Day65.内嵌汇编</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day66.内存布局与链接.html"><strong aria-hidden="true">69.</strong> Day66.内存布局与链接</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day67.启动流程.html"><strong aria-hidden="true">70.</strong> Day67.启动流程</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day68.上下文切换.html"><strong aria-hidden="true">71.</strong> Day68.上下文切换</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day69.中断与异常.html"><strong aria-hidden="true">72.</strong> Day69.中断与异常</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day70.页表与虚拟内存.html"><strong aria-hidden="true">73.</strong> Day70.页表与虚拟内存</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day71.rCore架构导读.html"><strong aria-hidden="true">74.</strong> Day71.rCore架构导读</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day72.内核内存管理.html"><strong aria-hidden="true">75.</strong> Day72.内核内存管理</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day73.进程与任务.html"><strong aria-hidden="true">76.</strong> Day73.进程与任务</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day74.系统调用.html"><strong aria-hidden="true">77.</strong> Day74.系统调用</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day75.文件系统easy-fs.html"><strong aria-hidden="true">78.</strong> Day75.文件系统easy-fs</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day76.进程间通信.html"><strong aria-hidden="true">79.</strong> Day76.进程间通信</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day77.线程.html"><strong aria-hidden="true">80.</strong> Day77.线程</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day78.同步互斥.html"><strong aria-hidden="true">81.</strong> Day78.同步互斥</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day79.unikernel.html"><strong aria-hidden="true">82.</strong> Day79.unikernel</a></li><li class="chapter-item expanded "><a href="../05-系统编程与操作系统/Day80.Hypervisor入门.html"><strong aria-hidden="true">83.</strong> Day80.Hypervisor入门</a></li><li class="chapter-item expanded affix "><li class="part-title">06-生态方向与综合</li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day100.总结与后续.html"><strong aria-hidden="true">84.</strong> Day100.总结与后续</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day81.Web后端.html"><strong aria-hidden="true">85.</strong> Day81.Web后端</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day82.数据库.html"><strong aria-hidden="true">86.</strong> Day82.数据库</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day83.WebAssembly.html"><strong aria-hidden="true">87.</strong> Day83.WebAssembly</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day84.嵌入式.html"><strong aria-hidden="true">88.</strong> Day84.嵌入式</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day85.命令行工具生态.html"><strong aria-hidden="true">89.</strong> Day85.命令行工具生态</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day86.数据处理.html"><strong aria-hidden="true">90.</strong> Day86.数据处理</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day87.游戏与图形.html"><strong aria-hidden="true">91.</strong> Day87.游戏与图形</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day88.Tauri桌面应用.html"><strong aria-hidden="true">92.</strong> Day88.Tauri桌面应用</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day89.AI与机器学习.html"><strong aria-hidden="true">93.</strong> Day89.AI与机器学习</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day90.分布式基础.html"><strong aria-hidden="true">94.</strong> Day90.分布式基础</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day91.开源贡献.html"><strong aria-hidden="true">95.</strong> Day91.开源贡献</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day92.Git与协作.html"><strong aria-hidden="true">96.</strong> Day92.Git与协作</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day93.设计模式.html"><strong aria-hidden="true">97.</strong> Day93.设计模式</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day94.重构.html"><strong aria-hidden="true">98.</strong> Day94.重构</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day95.面试基础.html"><strong aria-hidden="true">99.</strong> Day95.面试基础</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day96.Rust面试题.html"><strong aria-hidden="true">100.</strong> Day96.Rust面试题</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day97.综合大项目1.html"><strong aria-hidden="true">101.</strong> Day97.综合大项目1</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day98.综合大项目2.html"><strong aria-hidden="true">102.</strong> Day98.综合大项目2</a></li><li class="chapter-item expanded "><a href="../06-生态方向与综合/Day99.综合大项目3.html"><strong aria-hidden="true">103.</strong> Day99.综合大项目3</a></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rust 100 天</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="day50-序列化-serde"><a class="header" href="#day50-序列化-serde">Day50 序列化 serde</a></h1>
+<blockquote>
+<p>目标：学会用 serde 把 Rust 结构体和 JSON 字符串互相转换，这是后续做网络接口、配置文件、数据处理的基础技能。</p>
+</blockquote>
+<h2 id="什么是序列化"><a class="header" href="#什么是序列化">什么是序列化</a></h2>
+<p>**序列化（serialization）**就是把内存里的对象（结构体、枚举）转成可以存盘或网络传输的格式（比如 JSON、二进制）；**反序列化（deserialization）**就是反过来，把字符串/字节还原成对象。</p>
+<p>生活比喻：序列化像把一个人拆成“姓名、年龄、地址”一张表格寄出去；反序列化像收到表格后照着它拼回一个人。</p>
+<p>Rust 生态里做这件事的事实标准就是 <strong>serde</strong>。它本身不负责具体格式（JSON、CBOR、MessagePack……），而是定义一套接口；具体格式由 <code>serde_json</code>、<code>serde_cbor</code> 等 crate 实现。</p>
+<h2 id="添加依赖"><a class="header" href="#添加依赖">添加依赖</a></h2>
+<p><code>serde</code> 的核心 derive 功能在 <code>derive</code> feature 里，要显式打开；<code>serde_json</code> 负责 JSON：</p>
+<pre><code class="language-toml"># Cargo.toml
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+</code></pre>
+<blockquote>
+<p>这两个 crate 需要联网拉取，第一次 <code>cargo build</code> 会自动下载编译。</p>
+</blockquote>
+<h2 id="最基本的例子结构体--json"><a class="header" href="#最基本的例子结构体--json">最基本的例子：结构体 ↔ JSON</a></h2>
+<pre><pre class="playground"><code class="language-rust">use serde::{Serialize, Deserialize};
+
+// 派生 Serialize 和 Deserialize，serde 就知道怎么读写这个结构体
+#[derive(Debug, Serialize, Deserialize)]
+struct User {
+    name: String,
+    age: u32,
+}
+
+fn main() -&gt; Result&lt;(), serde_json::Error&gt; {
+    // 1. 序列化：结构体 -&gt; JSON 字符串
+    let user = User { name: "Alice".into(), age: 30 };
+    let json = serde_json::to_string(&amp;user)?;
+    println!("序列化: {}", json);
+    // 输出: {"name":"Alice","age":30}
+
+    // 美化输出（带缩进）
+    let pretty = serde_json::to_string_pretty(&amp;user)?;
+    println!("美化版:\n{}", pretty);
+
+    // 2. 反序列化：JSON 字符串 -&gt; 结构体
+    let s = r#"{"name": "Bob", "age": 25}"#;   // r#"..."# 是原始字符串，不用转义引号
+    let user2: User = serde_json::from_str(s)?;
+    println!("反序列化: {:?}", user2);
+
+    Ok(())
+}</code></pre></pre>
+<p>记住两个核心函数：</p>
+<div class="table-wrapper"><table><thead><tr><th>函数</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>serde_json::to_string(&amp;value)</code></td><td>序列化成紧凑 JSON</td></tr>
+<tr><td><code>serde_json::to_string_pretty(&amp;value)</code></td><td>序列化成带缩进的 JSON</td></tr>
+<tr><td><code>serde_json::from_str::&lt;T&gt;(s)</code></td><td>反序列化成类型 T</td></tr>
+</tbody></table>
+</div>
+<h2 id="option可选字段"><a class="header" href="#option可选字段">Option：可选字段</a></h2>
+<p>JSON 里经常有“字段可能不存在”的情况，用 <code>Option&lt;T&gt;</code> 表示：</p>
+<pre><pre class="playground"><code class="language-rust">use serde::{Serialize, Deserialize};
+
+#[derive(Debug, Serialize, Deserialize)]
+struct User {
+    name: String,
+    age: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]  // None 时不输出这个字段
+    email: Option&lt;String&gt;,
+}
+
+fn main() -&gt; Result&lt;(), serde_json::Error&gt; {
+    let u = User {
+        name: "Carol".into(),
+        age: 28,
+        email: None,   // 没有邮箱
+    };
+    // 因为 skip_serializing_if，输出里不会有 "email" 字段
+    println!("{}", serde_json::to_string(&amp;u)?);
+    // {"name":"Carol","age":28}
+
+    let u2 = User {
+        name: "Dave".into(),
+        age: 35,
+        email: Some("dave@example.com".into()),
+    };
+    println!("{}", serde_json::to_string(&amp;u2)?);
+    // {"name":"Dave","age":35,"email":"dave@example.com"}
+    Ok(())
+}</code></pre></pre>
+<p>反序列化时，如果 JSON 里缺了某个非 Option 字段，<code>from_str</code> 会报错；<code>Option</code> 字段缺失则会被填成 <code>None</code>。</p>
+<h2 id="嵌套结构和集合"><a class="header" href="#嵌套结构和集合">嵌套结构和集合</a></h2>
+<p>结构体可以嵌套，Vec、HashMap 都能直接序列化：</p>
+<pre><pre class="playground"><code class="language-rust">use serde::{Serialize, Deserialize};
+
+#[derive(Debug, Serialize, Deserialize)]
+struct Address {
+    city: String,
+    street: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct Company {
+    name: String,
+    address: Address,           // 嵌套结构体
+    employees: Vec&lt;User&gt;,       // Vec
+    tags: Vec&lt;String&gt;,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct User {
+    name: String,
+    age: u32,
+}
+
+fn main() -&gt; Result&lt;(), serde_json::Error&gt; {
+    let company = Company {
+        name: "火星科技".into(),
+        address: Address {
+            city: "深圳".into(),
+            street: "科技园路 1 号".into(),
+        },
+        employees: vec![
+            User { name: "Alice".into(), age: 30 },
+            User { name: "Bob".into(), age: 25 },
+        ],
+        tags: vec!["rust".into(), "web".into()],
+    };
+
+    println!("{}", serde_json::to_string_pretty(&amp;company)?);
+    Ok(())
+}</code></pre></pre>
+<h2 id="json-宏动态构造-json"><a class="header" href="#json-宏动态构造-json">json! 宏：动态构造 JSON</a></h2>
+<p>有时候你不想定义结构体，就想随手拼一个 JSON（比如测试时 mock 接口返回），用 <code>serde_json::json!</code> 宏：</p>
+<pre><pre class="playground"><code class="language-rust">use serde_json::json;
+
+fn main() {
+    let data = json!({
+        "name": "测试公司",
+        "founding_year": 2024,
+        "active": true,
+        "address": {
+            "city": "深圳",
+            "zip": null
+        },
+        "employees": ["Alice", "Bob"]
+    });
+
+    // data 的类型是 serde_json::Value，可以随意索引
+    println!("公司名: {}", data["name"]);
+    println!("城市: {}", data["address"]["city"]);
+
+    // 转成字符串
+    println!("{}", serde_json::to_string_pretty(&amp;data).unwrap());
+}</code></pre></pre>
+<p><code>json!</code> 宏产出的类型是 <code>serde_json::Value</code>——一个“动态 JSON 值”枚举，能表示任意 JSON 结构（对象、数组、字符串、数字、布尔、null）。当你不知道数据长什么样、或者结构变化时，用 <code>Value</code> 最灵活；知道结构时还是定义结构体更类型安全。</p>
+<h2 id="枚举的序列化"><a class="header" href="#枚举的序列化">枚举的序列化</a></h2>
+<p>serde 默认把序列枚举成带标签的 JSON。最简单的无字段枚举：</p>
+<pre><pre class="playground"><code class="language-rust">use serde::{Serialize, Deserialize};
+
+#[derive(Debug, Serialize, Deserialize)]
+enum Color {
+    Red,
+    Green,
+    Blue,
+}
+
+fn main() -&gt; Result&lt;(), serde_json::Error&gt; {
+    let c = Color::Red;
+    println!("{}", serde_json::to_string(&amp;c)?);   // "Red"
+    Ok(())
+}</code></pre></pre>
+<h2 id="实战读写-json-配置文件"><a class="header" href="#实战读写-json-配置文件">实战：读写 JSON 配置文件</a></h2>
+<p>把今天的东西和 Day48 的文件 IO 合起来，就是一个最常见的场景——读写配置文件：</p>
+<pre><pre class="playground"><code class="language-rust">use serde::{Serialize, Deserialize};
+use std::fs;
+
+#[derive(Debug, Serialize, Deserialize)]
+struct Config {
+    host: String,
+    port: u16,
+    debug: bool,
+}
+
+fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt; {
+    // 写配置
+    let cfg = Config { host: "127.0.0.1".into(), port: 7878, debug: true };
+    fs::write("config.json", serde_json::to_string_pretty(&amp;cfg)?)?;
+
+    // 读配置
+    let text = fs::read_to_string("config.json")?;
+    let loaded: Config = serde_json::from_str(&amp;text)?;
+    println!("加载配置: {:?}", loaded);
+    Ok(())
+}</code></pre></pre>
+<h2 id="今日小结"><a class="header" href="#今日小结">今日小结</a></h2>
+<ul>
+<li>serde 是 Rust 序列化事实标准，<code>serde_json</code> 负责 JSON 格式</li>
+<li>依赖：<code>serde = { version = "1.0", features = ["derive"] }</code> + <code>serde_json = "1.0"</code></li>
+<li>给结构体 derive <code>Serialize, Deserialize</code>，然后 <code>serde_json::to_string</code> / <code>from_str</code> 互转</li>
+<li><code>Option&lt;T&gt;</code> 表示可选字段，配合 <code>#[serde(skip_serializing_if)]</code> 控制输出</li>
+<li>结构未知时用 <code>serde_json::json!</code> 宏和 <code>Value</code> 类型动态操作</li>
+<li>配 <code>std::fs</code> 就能读写 JSON 配置文件</li>
+</ul>
+<h2 id="动手任务"><a class="header" href="#动手任务">动手任务</a></h2>
+<ol>
+<li>定义一个 <code>Student { name: String, score: u32, email: Option&lt;String&gt; }</code>，派生 Serialize/Deserialize，把它序列化成 JSON 字符串再反序列化回来，断言字段一致。</li>
+<li>用 <code>json!</code> 宏构造一个包含 3 个学生的 JSON 数组，然后用 <code>from_str</code> 反序列化成 <code>Vec&lt;Student&gt;</code>。</li>
+<li>写一个程序：把上一题的 Vec 写入 <code>students.json</code>，再读回来打印。</li>
+</ol>
+<blockquote>
+<p>提示：反序列化时编译器需要知道目标类型，可以写 <code>serde_json::from_str::&lt;Vec&lt;Student&gt;&gt;(&amp;s)</code> 或让左侧变量类型标注推导。</p>
+</blockquote>
+<p><strong>配合阅读</strong>：<a href="https://serde.rs/">serde 官网</a> · <a href="https://docs.rs/serde_json">serde_json 文档</a></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../04-工程化与网络项目/Day49.集合与数据处理.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../04-工程化与网络项目/Day51.网络编程基础.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../04-工程化与网络项目/Day49.集合与数据处理.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../04-工程化与网络项目/Day51.网络编程基础.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+    </div>
+    </body>
+</html>
