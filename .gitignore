@@ -1,0 +1,17 @@
+# mdBook 构建产物
+**/book/
+_site/
+
+# 编辑器
+.idea/
+.vscode/
+*.iml
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Rust
+target/
+**/*.rs.bk
